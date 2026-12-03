@@ -333,7 +333,6 @@ body.mode-tangkap-layar .wadah-ujian {
   display: block;
 }
 
-
 /* Bank soal: pengelompokan ringkas per kelas dan mata pelajaran */
 .kelompok-bank-soal{background:#fff;border:1px solid #dbe5dd;border-radius:11px;margin:10px 0;overflow:hidden;}
 .kelompok-bank-soal>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;background:#f0fdf4;color:#14532d;font-size:.92rem;}
