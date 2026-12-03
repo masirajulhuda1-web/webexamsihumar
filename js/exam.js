@@ -69,6 +69,7 @@ async function kirimAutosaveKeServer() {
       body: JSON.stringify({
         action: "autosave",
         nis: sesi.nis,
+        token: sesi.token,
         nama: sesi.nama || sesi.namaPeserta,
         kelas: sesi.kelas || "-",
         mapel: sesi.mapel || "Umum",
@@ -113,7 +114,11 @@ function tampilkanSoal() {
     .filter((h) => soal.opsi && soal.opsi[h] !== undefined && String(soal.opsi[h]).trim() !== "")
     .map((h) => [h, soal.opsi[h]]);
 
-  entriesOpsi.forEach(([huruf, teksOpsi]) => {
+  if (soal.jenis === 'ESSAY') {
+    const t=document.createElement('textarea');t.rows=7;t.style.width='100%';t.value=sesi.jawaban[soal.id]||'';t.maxLength=10000;t.oninput=()=>{sesi.jawaban[soal.id]=t.value;simpanSesi();tampilkanGridNomor();};t.onchange=kirimAutosaveKeServer;wadahOpsi.append(t);
+  } else if(soal.jenis==='MENJODOHKAN') {
+    soal.kiri.forEach((k,i)=>{const l=document.createElement('label');l.className='item-opsi';l.textContent=k+' → ';const sel=document.createElement('select');sel.add(new Option('Pilih pasangan',''));soal.kanan.forEach(x=>sel.add(new Option(x,x)));sel.value=sesi.jawaban[soal.id]?.[i]||'';sel.onchange=()=>{const a=Array.isArray(sesi.jawaban[soal.id])?sesi.jawaban[soal.id]:soal.kiri.map(()=> '');a[i]=sel.value;sesi.jawaban[soal.id]=a;simpanSesi();tampilkanGridNomor();kirimAutosaveKeServer();};l.append(sel);wadahOpsi.append(l);});
+  } else entriesOpsi.forEach(([huruf, teksOpsi]) => {
     const label = document.createElement("label");
     label.className = "item-opsi";
     if (sesi.jawaban[soal.id] === huruf) {
@@ -166,7 +171,7 @@ function tampilkanGridNomor() {
     if (idx === sesi.indeksAktif) {
       tombol.classList.add("aktif");
     }
-    if (sesi.jawaban[soal.id]) {
+    if (Array.isArray(sesi.jawaban[soal.id]) ? sesi.jawaban[soal.id].every(Boolean) : String(sesi.jawaban[soal.id]||'').trim()) {
       tombol.classList.add("terjawab");
     }
 
@@ -242,6 +247,7 @@ async function selesaikanUjian(otomatis = false) {
   let nilaiServer = null;
   let detailBenar = "";
   let pesanServer = "";
+  let sukses = false;
 
   if (
     typeof API_URL !== "undefined" &&
@@ -258,6 +264,7 @@ async function selesaikanUjian(otomatis = false) {
         body: JSON.stringify({
           action: "submit",
           nis: sesi.nis,
+        token: sesi.token,
           nama: sesi.nama || sesi.namaPeserta,
           kelas: sesi.kelas || "-",
           mapel: sesi.mapel || "Umum",
@@ -270,7 +277,7 @@ async function selesaikanUjian(otomatis = false) {
       const hasil = JSON.parse(teksRespons);
 
       if (hasil && hasil.status === "success") {
-        nilaiServer = hasil.nilai !== undefined && hasil.nilai !== null ? hasil.nilai : 0;
+        sukses = true; nilaiServer = hasil.nilai ?? null; pesanServer = hasil.message;
         if (hasil.benar !== undefined && hasil.totalSoal !== undefined) {
           detailBenar = `${hasil.benar} dari ${hasil.totalSoal} soal`;
         }
@@ -284,6 +291,7 @@ async function selesaikanUjian(otomatis = false) {
     pesanServer = "Mode uji coba (NIS kosong) atau URL server belum dikonfigurasi.";
   }
 
+  if (!sukses) { sedangProsesKirim=false; btnSelesai.disabled=false; btnSelesai.textContent="Coba kirim ulang"; alert(pesanServer); return; }
   localStorage.removeItem(KUNCI_STORAGE);
   tampilkanKartuHasil({ otomatis, nilaiServer, detailBenar, pesanServer });
 }
