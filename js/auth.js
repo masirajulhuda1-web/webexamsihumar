@@ -227,16 +227,17 @@ document.getElementById("form-login")?.addEventListener("submit", async (e) => {
 
     const sesiBaru = {
       nis: hasil.peserta?.nis || nis,
+      token,
       nama: namaAsli,
       kelas: kelasAsli,
       namaPeserta: `${namaAsli} (${hasil.peserta?.nis || nis})`,
       mapel: mapel,
       durasiMenit: durasiMenit,
-      waktuSelesai: Date.now() + durasiMenit * 60 * 1000,
+      waktuSelesai: hasil.waktuSelesai || Date.now() + durasiMenit * 60 * 1000,
       soalList: soalDariServer,
       indeksAktif: 0,
       jawaban: hasil.savedAnswers && typeof hasil.savedAnswers === "object" ? hasil.savedAnswers : {},
-      pelanggaran: 0,
+      pelanggaran: hasil.pelanggaran || 0,
       batasPelanggaran: Number(hasil.batasPelanggaran) >= 1
         ? Math.floor(Number(hasil.batasPelanggaran))
         : 3
